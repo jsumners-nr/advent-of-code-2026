@@ -41,7 +41,8 @@ func main() {
 		os.Exit(1)
 	}
 
-	r := strings.NewReader(inputProgram)
+	normalizedProgram := normalizeProgram(inputProgram)
+	r := strings.NewReader(normalizedProgram)
 	prg, err := parseProgram(r)
 	if err != nil {
 		logger.Printf("Failed to read program: %s\n", err)
@@ -126,4 +127,68 @@ func calcDistance(origination, destination string) int {
 	// TODO: invent a loop that starts from the origin and rings to the dest
 	logger.Printf("returning dist: %d\n", dist)
 	return dist
+}
+
+func normalizeProgram(input string) string {
+	accumulator := map[string]int{
+		"r": 0,
+		"o": 0,
+		"y": 0,
+		"g": 0,
+		"b": 0,
+		"v": 0,
+	}
+
+	for _, r := range input {
+		char := string(r)
+		accumulator[char] += 1
+	}
+
+	buf := strings.Builder{}
+	// This is so ugly.
+	if accumulator["r"] > 0 {
+		buf.WriteString(strings.Repeat("r", accumulator["r"]))
+		buf.WriteString(strings.Repeat("v", accumulator["v"]))
+		buf.WriteString(strings.Repeat("b", accumulator["b"]))
+		buf.WriteString(strings.Repeat("g", accumulator["g"]))
+		buf.WriteString(strings.Repeat("y", accumulator["y"]))
+		buf.WriteString(strings.Repeat("o", accumulator["o"]))
+	} else if accumulator["o"] > 0 {
+		buf.WriteString(strings.Repeat("o", accumulator["o"]))
+		buf.WriteString(strings.Repeat("r", accumulator["r"]))
+		buf.WriteString(strings.Repeat("v", accumulator["v"]))
+		buf.WriteString(strings.Repeat("b", accumulator["b"]))
+		buf.WriteString(strings.Repeat("g", accumulator["g"]))
+		buf.WriteString(strings.Repeat("y", accumulator["y"]))
+	} else if accumulator["y"] > 0 {
+		buf.WriteString(strings.Repeat("y", accumulator["y"]))
+		buf.WriteString(strings.Repeat("o", accumulator["o"]))
+		buf.WriteString(strings.Repeat("r", accumulator["r"]))
+		buf.WriteString(strings.Repeat("v", accumulator["v"]))
+		buf.WriteString(strings.Repeat("b", accumulator["b"]))
+		buf.WriteString(strings.Repeat("g", accumulator["g"]))
+	} else if accumulator["g"] > 0 {
+		buf.WriteString(strings.Repeat("g", accumulator["g"]))
+		buf.WriteString(strings.Repeat("y", accumulator["y"]))
+		buf.WriteString(strings.Repeat("o", accumulator["o"]))
+		buf.WriteString(strings.Repeat("r", accumulator["r"]))
+		buf.WriteString(strings.Repeat("v", accumulator["v"]))
+		buf.WriteString(strings.Repeat("b", accumulator["b"]))
+	} else if accumulator["b"] > 0 {
+		buf.WriteString(strings.Repeat("b", accumulator["b"]))
+		buf.WriteString(strings.Repeat("g", accumulator["g"]))
+		buf.WriteString(strings.Repeat("y", accumulator["y"]))
+		buf.WriteString(strings.Repeat("o", accumulator["o"]))
+		buf.WriteString(strings.Repeat("r", accumulator["r"]))
+		buf.WriteString(strings.Repeat("v", accumulator["v"]))
+	} else if accumulator["v"] > 0 {
+		buf.WriteString(strings.Repeat("v", accumulator["v"]))
+		buf.WriteString(strings.Repeat("b", accumulator["b"]))
+		buf.WriteString(strings.Repeat("g", accumulator["g"]))
+		buf.WriteString(strings.Repeat("y", accumulator["y"]))
+		buf.WriteString(strings.Repeat("o", accumulator["o"]))
+		buf.WriteString(strings.Repeat("r", accumulator["r"]))
+	}
+
+	return buf.String()
 }
